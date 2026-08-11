@@ -25,12 +25,27 @@ const LOCAL_DEV_ORIGINS = [
   "http://127.0.0.1:3000",
 ];
 
+function originHost(origin) {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
 function isAllowedOrigin(origin) {
-  return (
-    ALLOWED_ORIGINS.length === 0 ||
-    ALLOWED_ORIGINS.includes(origin) ||
-    LOCAL_DEV_ORIGINS.includes(origin)
-  );
+  if (ALLOWED_ORIGINS.length === 0 || LOCAL_DEV_ORIGINS.includes(origin)) {
+    return true;
+  }
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    return true;
+  }
+  const host = originHost(origin);
+  if (!host) {
+    return false;
+  }
+  // Allow http/https variants of the same production domain.
+  return ALLOWED_ORIGINS.some((allowed) => originHost(allowed) === host);
 }
 
 if (!process.env.DATABASE_URL) {
@@ -58,7 +73,7 @@ app.use(
       if (!origin || isAllowedOrigin(origin) || origin === "null") {
         return cb(null, true);
       }
-      cb(new Error("Not allowed by CORS"));
+      cb(null, false);
     },
   })
 );
