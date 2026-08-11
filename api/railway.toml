@@ -1,0 +1,11 @@
+# Railway config for hfm-email-api (History, Family, and Me email list API)
+# In Railway: Service Settings → set Config File path to /api/railway.toml
+# and Root Directory to /api
+
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "npm start"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

@@ -18,6 +18,20 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+const LOCAL_DEV_ORIGINS = [
+  "http://localhost:8000",
+  "http://127.0.0.1:8000",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+];
+
+function isAllowedOrigin(origin) {
+  return (
+    ALLOWED_ORIGINS.length === 0 ||
+    ALLOWED_ORIGINS.includes(origin) ||
+    LOCAL_DEV_ORIGINS.includes(origin)
+  );
+}
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is not set");
@@ -41,7 +55,7 @@ app.use(
   cors({
     origin(origin, cb) {
       // Allow no-origin requests (curl, server-to-server) and configured origins.
-      if (!origin || ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(origin) || origin === "null") {
+      if (!origin || isAllowedOrigin(origin) || origin === "null") {
         return cb(null, true);
       }
       cb(new Error("Not allowed by CORS"));
